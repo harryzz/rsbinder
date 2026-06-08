@@ -689,6 +689,15 @@ impl<T: DeserializeOption> DeserializeOption for Box<T> {
     }
 }
 
+// Recursive parcelables codegen as `Vec<Box<Self>>` for self-referential array
+// fields (e.g. `AttributionSourceState[] next`). The array traits' default methods
+// (serialize_array / deserialize_array) already delegate to the per-element
+// Serialize/Deserialize impls above, so these are blanket no-body impls — mirroring
+// the `Strong<T>` array impls below. Without them a recursive parcelable fails to
+// compile (`Box<Self>: SerializeArray/DeserializeArray not satisfied`).
+impl<T: Serialize> SerializeArray for Box<T> {}
+impl<T: Deserialize> DeserializeArray for Box<T> {}
+
 impl<T: FromIBinder + Serialize + ?Sized> Serialize for Strong<T> {
     fn serialize(&self, parcel: &mut Parcel) -> Result<()> {
         Serialize::serialize(&**self, parcel)
