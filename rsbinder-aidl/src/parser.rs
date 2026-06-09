@@ -921,7 +921,14 @@ pub fn has_annotation(annotation_list: &[Annotation], query_type: AnnotationType
     annotation_list.iter().any(|annotation| match query_type {
         AnnotationType::VintfStability => annotation.annotation == "@VintfStability",
         AnnotationType::IsNullable => annotation.annotation == "@nullable",
-        AnnotationType::JavaOnly => annotation.annotation.starts_with("@JavaOnly"),
+        // The "*OnlyStableParcelable" family (`@JavaOnlyStableParcelable`,
+        // `@NdkOnlyStableParcelable`, `@RustOnlyStableParcelable`) marks a parcelable
+        // as defined elsewhere → generate an opaque/stub Rust type. Match on the
+        // `StableParcelable` suffix, NOT a `@JavaOnly` prefix: the old prefix match
+        // wrongly swept in `@JavaOnlyImmutable` (which means the *Java* class is
+        // immutable, not that Rust skips it — its fields are still needed, e.g.
+        // android.net.UidRangeParcel) and missed the Ndk/Rust variants.
+        AnnotationType::JavaOnly => annotation.annotation.ends_with("StableParcelable"),
     })
 }
 
