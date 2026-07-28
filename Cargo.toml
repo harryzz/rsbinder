@@ -37,21 +37,21 @@ pest = "2.8"
 pest_derive = "2.8"
 convert_case = "0.11"
 serde = { version = "1.0", features = ["derive"] }
-tera = "1.20.*"
+tera = "2.1.*"
 similar = "3.1"
 pretty_hex = { version = "0.4", package = "pretty-hex" }
 downcast-rs = "2.0"
 rustix = "1.1"
 libc = "0.2"
 clap = "4.6"
-rsproperties = "0.4"
+rsproperties = "0.6"
 miette = { version = "7.6", features = ["fancy"] }
 thiserror = "2"
 # dev-only: serializes the handful of rsbinder unit tests that share the
 # process-wide `ProcessState` singleton + single binder fd (group key
 # `binder`). default-features = false drops the `logging`/`async` features
 # (and the `futures` dep) — every gated test is a sync `#[test]`.
-serial_test = { version = "3", default-features = false }
+serial_test = { version = "4", default-features = false }
 
 [patch.crates-io]
 chrono = { git = "https://github.com/chronotope/chrono", tag = "v0.4.41" }
